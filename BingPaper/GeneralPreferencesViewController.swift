@@ -14,6 +14,7 @@ class GeneralPreferencesViewController: NSViewController, MASPreferencesViewCont
     var viewIdentifier: String = "General"
     var toolbarItemImage: NSImage? = #imageLiteral(resourceName: "Switch")
     var toolbarItemLabel: String? = NSLocalizedString("General", comment: "N/A")
+    private var preferencesObserver: NSObjectProtocol?
     
     @IBOutlet weak var autoStartCheckButton: NSButton!
     @IBOutlet weak var dockIconCheckButton: NSButton!
@@ -36,6 +37,13 @@ class GeneralPreferencesViewController: NSViewController, MASPreferencesViewCont
         
         loadOptions()
         loadPreferences()
+        preferencesObserver = NotificationCenter.default.addObserver(
+            forName: UserDefaults.didChangeNotification, object: nil, queue: .main
+        ) { [weak self] _ in self?.loadPreferences() }
+    }
+
+    deinit {
+        if let observer = preferencesObserver { NotificationCenter.default.removeObserver(observer) }
     }
     
     func loadOptions() {
@@ -69,9 +77,16 @@ class GeneralPreferencesViewController: NSViewController, MASPreferencesViewCont
     @IBAction func toggleLaunchOnSystemStartup(_ sender: NSButton) {
         let isEnabled = sender.state.rawValue == 1 ? true : false
 
-        SharedPreferences.set(isEnabled, forKey: SharedPreferences.Key.WillLaunchOnSystemStartup)
-        
-        SMLoginItemSetEnabled("io.pjw.mac.BingPaperLoginItem" as CFString, isEnabled)
+        do {
+            try LaunchAtLogin.setEnabled(isEnabled)
+            SharedPreferences.set(isEnabled, forKey: SharedPreferences.Key.WillLaunchOnSystemStartup)
+            if isEnabled && SMAppService.mainApp.status == .requiresApproval {
+                SMAppService.openSystemSettingsLoginItems()
+            }
+        } catch {
+            sender.state = SharedPreferences.bool(forKey: SharedPreferences.Key.WillLaunchOnSystemStartup) ? .on : .off
+            NSAlert(error: error).runModal()
+        }
     }
     
     @IBAction func toggleDockIcon(_ sender: NSButton) {

@@ -19,7 +19,6 @@
 		763C22AA1AB2DCC000BACA07 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 763C22A91AB2DCC000BACA07 /* AppDelegate.swift */; };
 		763C22AE1AB2DCC000BACA07 /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 763C22AD1AB2DCC000BACA07 /* Images.xcassets */; };
 		763C22BD1AB2DCC000BACA07 /* BingPaperTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 763C22BC1AB2DCC000BACA07 /* BingPaperTests.swift */; };
-		763C22CB1AB2E48400BACA07 /* StatusBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 763C22CA1AB2E48400BACA07 /* StatusBarView.swift */; };
 		763E701B1DA7FA06008AC2E6 /* MenuItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 763E701A1DA7FA06008AC2E6 /* MenuItem.swift */; };
 		763E701E1DA7FDBE008AC2E6 /* PopUpButtonCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 763E701D1DA7FDBE008AC2E6 /* PopUpButtonCell.swift */; };
 		767B02BB1D9B99D2003BBC47 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 767B02BD1D9B99D2003BBC47 /* Localizable.strings */; };
@@ -83,7 +82,6 @@
 		763C22B61AB2DCC000BACA07 /* BingPaperTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BingPaperTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		763C22BB1AB2DCC000BACA07 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		763C22BC1AB2DCC000BACA07 /* BingPaperTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BingPaperTests.swift; sourceTree = "<group>"; };
-		763C22CA1AB2E48400BACA07 /* StatusBarView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = StatusBarView.swift; sourceTree = "<group>"; };
 		763E701A1DA7FA06008AC2E6 /* MenuItem.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MenuItem.swift; sourceTree = "<group>"; };
 		763E701D1DA7FDBE008AC2E6 /* PopUpButtonCell.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PopUpButtonCell.swift; sourceTree = "<group>"; };
 		767B02BC1D9B99D2003BBC47 /* Base */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = Base; path = Base.lproj/Localizable.strings; sourceTree = "<group>"; };
@@ -270,7 +268,6 @@
 			isa = PBXGroup;
 			children = (
 				7602FDFB1B522F7300E6EC7D /* StatusBarView.xib */,
-				763C22CA1AB2E48400BACA07 /* StatusBarView.swift */,
 				76FB444C1AB2F82F0088432F /* StatusBarViewController.swift */,
 			);
 			name = StatusBar;
@@ -570,7 +567,6 @@
 				769EC31C1D9BF7E7001F7CBC /* Shared.swift in Sources */,
 				7695AB2D1D9AB363006CA215 /* GeneralPreferencesViewController.swift in Sources */,
 				7695AB301D9AB388006CA215 /* AboutPreferencesViewController.swift in Sources */,
-				763C22CB1AB2E48400BACA07 /* StatusBarView.swift in Sources */,
 				76FB444D1AB2F82F0088432F /* StatusBarViewController.swift in Sources */,
 				763E701B1DA7FA06008AC2E6 /* MenuItem.swift in Sources */,
 				7602FE031B526EC900E6EC7D /* BingPictureManager.swift in Sources */,

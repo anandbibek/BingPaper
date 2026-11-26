@@ -11,6 +11,12 @@ import MASPreferences
 
 class StatusBarViewController: NSViewController {
     var timerTask = Timer()
+    private var refreshInProgress = false
+    private var needsStartupRefresh = true
+    private var workspaceObservers: [NSObjectProtocol] = []
+    private var preferencesObserver: NSObjectProtocol?
+    private var displayedRegion: String?
+    private var pendingRegionRefresh = false
     var bingPictureManager = BingPictureManager()
     
     var previousDateString = ""
@@ -27,18 +33,42 @@ class StatusBarViewController: NSViewController {
     
     
     override func awakeFromNib() {
+        synchronizeRegionSelection(refresh: false)
+        wallpaperInfoButton.cell?.wraps = true
+        wallpaperInfoButton.cell?.lineBreakMode = .byWordWrapping
+        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
         setupDockIcon()
         setupTimerTask()
+        preferencesObserver = NotificationCenter.default.addObserver(
+            forName: UserDefaults.didChangeNotification, object: nil, queue: .main
+        ) { [weak self] _ in self?.synchronizeRegionSelection() }
         
         if let currentDate = SharedPreferences.string(forKey: SharedPreferences.Key.CurrentSelectedImageDate) {
             _ = jumpToDate(currentDate)
-        } else {
-            jumpToToday()
         }
         
         downloadWallpapers()
     }
     
+    func synchronizeRegionSelection(refresh: Bool = true) {
+        let region = SharedPreferences.string(forKey: SharedPreferences.Key.CurrentSelectedBingRegion) ?? ""
+        guard displayedRegion != region else { return }
+        displayedRegion = region
+        guard refresh else { return }
+        needsStartupRefresh = true
+        previousDayButton.isEnabled = false
+        nextDayButton.isEnabled = false
+        dateTextField.stringValue = ""
+        wallpaperInfoUrlString = ""
+        wallpaperInfoButton.title = NSLocalizedString("Fetching...", comment: "N/A")
+        wallpaperInfoButton.isEnabled = false
+        if refreshInProgress {
+            pendingRegionRefresh = true
+        } else {
+            refreshWallpaper(automatically: false)
+        }
+    }
+
     func setupDockIcon() {
         if SharedPreferences.bool(forKey: SharedPreferences.Key.WillDisplayIconInDock) {
             NSApplication.shared.setActivationPolicy(NSApplication.ActivationPolicy.regular)
@@ -47,38 +77,78 @@ class StatusBarViewController: NSViewController {
         }
     }
     
-    func setupTimerTask() {
-        timerTask = Timer.scheduledTimer(
-            timeInterval: 3600,
-            target: self,
-            selector: #selector(StatusBarViewController.downloadWallpapers),
-            userInfo: nil,
-            repeats: true
-        )
+    deinit {
+        timerTask.invalidate()
+        if let observer = preferencesObserver { NotificationCenter.default.removeObserver(observer) }
+        workspaceObservers.forEach { NSWorkspace.shared.notificationCenter.removeObserver($0) }
     }
-    
-    @objc func downloadWallpapers() {
-        DispatchQueue.main.async {
-            if SharedPreferences.bool(forKey: SharedPreferences.Key.WillAutoDownloadNewImages) {
-                if let workDir = SharedPreferences.string(forKey: SharedPreferences.Key.DownloadedImagesStoragePath),
-                    let region = SharedPreferences.string(forKey: SharedPreferences.Key.CurrentSelectedBingRegion) {
-                    self.bingPictureManager.fetchWallpapers(workDir: workDir, atRegin: region)
-                }
 
-                if SharedPreferences.bool(forKey: SharedPreferences.Key.WillAutoChangeWallpaper) {
-                    let formatter = DateFormatter()
-                    formatter.dateFormat = "yyyy-MM-dd"
-                    _ = self.jumpToDate(formatter.string(from: Date()))
-                }
-            }
+    func setupTimerTask() {
+        timerTask.invalidate()
+        timerTask = Timer(timeInterval: 60, repeats: true) { [weak self] _ in
+            self?.downloadWallpapers()
+        }
+        RunLoop.main.add(timerTask, forMode: .common)
+        for name in [NSWorkspace.didWakeNotification, NSWorkspace.sessionDidBecomeActiveNotification] {
+            workspaceObservers.append(NSWorkspace.shared.notificationCenter.addObserver(
+                forName: name, object: nil, queue: .main
+            ) { [weak self] _ in self?.downloadWallpapers() })
         }
     }
-    
+
+    @objc func downloadWallpapers() {
+        guard !refreshInProgress,
+              SharedPreferences.bool(forKey: SharedPreferences.Key.WillAutoDownloadNewImages) else { return }
+        let boundary = DailyRefreshSchedule.boundary(at: Date())
+        let lastRefresh = UserDefaults.standard.object(forKey: SharedPreferences.Key.LastAutomaticRefresh) as? Date
+        guard DailyRefreshSchedule.isDue(lastRefresh: lastRefresh, boundary: boundary, startup: needsStartupRefresh) else { return }
+        refreshWallpaper(automatically: true, boundary: boundary)
+    }
+
+    private func refreshWallpaper(automatically: Bool, boundary: Date = Date()) {
+        guard !refreshInProgress,
+              let workDir = SharedPreferences.string(forKey: SharedPreferences.Key.DownloadedImagesStoragePath),
+              let region = SharedPreferences.string(forKey: SharedPreferences.Key.CurrentSelectedBingRegion) else { return }
+        refreshInProgress = true
+        todayButton.isEnabled = false
+        todayButton.title = NSLocalizedString("Fetching...", comment: "N/A")
+        bingPictureManager.fetchLastWallpaper(workDir: workDir, atRegin: region) { [weak self] date in
+            guard let self = self else { return }
+            defer {
+                self.refreshInProgress = false
+                self.todayButton.isEnabled = true
+                self.todayButton.title = NSLocalizedString("Today !", comment: "N/A")
+                if self.pendingRegionRefresh {
+                    self.pendingRegionRefresh = false
+                    self.refreshWallpaper(automatically: false)
+                }
+            }
+            // Ignore a result if preferences changed during the download.
+            guard region == SharedPreferences.string(forKey: SharedPreferences.Key.CurrentSelectedBingRegion),
+                  workDir == SharedPreferences.string(forKey: SharedPreferences.Key.DownloadedImagesStoragePath) else { return }
+            guard let date = date else {
+                if self.wallpaperInfoUrlString.isEmpty {
+                    self.wallpaperInfoButton.title = NSLocalizedString("Could not load wallpaper. Select Today to retry.", comment: "N/A")
+                }
+                return
+            }
+            if automatically && !SharedPreferences.bool(forKey: SharedPreferences.Key.WillAutoDownloadNewImages) { return }
+            let apply = !automatically || SharedPreferences.bool(forKey: SharedPreferences.Key.WillAutoChangeWallpaper)
+            if apply && !self.jumpToDate(date) { return }
+            if automatically {
+                UserDefaults.standard.set(boundary, forKey: SharedPreferences.Key.LastAutomaticRefresh)
+                self.needsStartupRefresh = false
+            }
+            self.bingPictureManager.fetchWallpapers(workDir: workDir, atRegin: region)
+        }
+    }
+
     func jumpToDate(_ date: String) -> Bool {
         if let workDir = SharedPreferences.string(forKey: SharedPreferences.Key.DownloadedImagesStoragePath),
             let region = SharedPreferences.string(forKey: SharedPreferences.Key.CurrentSelectedBingRegion) {
             
             if bingPictureManager.checkWallpaperExist(workDir: workDir, onDate: date, atRegion: region) {
+                guard bingPictureManager.setWallpaper(workDir: workDir, onDate: date, atRegion: region) else { return false }
                 let info = bingPictureManager.getWallpaperInfo(workDir: workDir, onDate: date, atRegion: region)
                 var infoString = info.copyright
                 //infoString = infoString.replacingOccurrences(of: ",", with: "\n")
@@ -87,11 +157,10 @@ class StatusBarViewController: NSViewController {
                 
                 wallpaperInfoButton.title = infoString
                 wallpaperInfoUrlString = info.copyrightLink
+                wallpaperInfoButton.isEnabled = URL(string: info.copyrightLink)?.scheme == "https"
                 
                 dateTextField.stringValue = date
                 SharedPreferences.set(date, forKey: SharedPreferences.Key.CurrentSelectedImageDate)
-                
-                bingPictureManager.setWallpaper(workDir: workDir, onDate: date, atRegion: region)
                 
                 let searchLimit = 365
                 let formatter = DateFormatter()
@@ -137,28 +206,9 @@ class StatusBarViewController: NSViewController {
     }
     
     func jumpToToday() {
-        DispatchQueue.main.async {
-            self.todayButton.isEnabled = false
-            self.todayButton.title = NSLocalizedString("Fetching...", comment: "N/A")
-            
-            if let workDir = SharedPreferences.string(forKey: SharedPreferences.Key.DownloadedImagesStoragePath),
-                let currentRegion = SharedPreferences.string(forKey: SharedPreferences.Key.CurrentSelectedBingRegion) {
-                self.bingPictureManager.fetchLastWallpaper(workDir: workDir, atRegin: currentRegion)
-            }
-            
-            let formatter = DateFormatter()
-            formatter.dateFormat = "yyyy-MM-dd"
-            let ok = self.jumpToDate(formatter.string(from: Date()))
-            if !ok {
-                // Try to use last day's picture.
-                _ = self.jumpToDate(formatter.string(from: Date().addingTimeInterval(-(3600 * 24))))
-            }
-            
-            self.todayButton.isEnabled = true
-            self.todayButton.title = NSLocalizedString("Today !", comment: "N/A")
-        }
+        refreshWallpaper(automatically: false)
     }
-    
+
     @IBAction func logoClicked(_ sender: NSButton) {
         if let path = SharedPreferences.string(forKey: SharedPreferences.Key.DownloadedImagesStoragePath) {
             NSWorkspace.shared.open(URL(filePath: path))
@@ -178,7 +228,8 @@ class StatusBarViewController: NSViewController {
     }
 
     @IBAction func wallpaperInfoButtonClicked(_ sender: NSButton) {
-        NSWorkspace.shared.open(NSURL(string: wallpaperInfoUrlString)! as URL)
+        guard let url = URL(string: wallpaperInfoUrlString), ["http", "https"].contains(url.scheme) else { return }
+        NSWorkspace.shared.open(url)
     }
     
     @IBAction func launchPreferencesWindow(_ sender: NSButton) {

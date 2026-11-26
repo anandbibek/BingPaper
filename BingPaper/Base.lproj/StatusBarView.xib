@@ -1,144 +1,175 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="22505" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
     <dependencies>
-        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="22505"/>
-        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="22505" />
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0" />
     </dependencies>
     <objects>
-        <customObject id="-2" userLabel="File's Owner"/>
-        <customObject id="-1" userLabel="First Responder" customClass="FirstResponder"/>
-        <customObject id="-3" userLabel="Application" customClass="NSObject"/>
+        <customObject id="-2" userLabel="File's Owner" />
+        <customObject id="-1" userLabel="First Responder" customClass="FirstResponder" />
+        <customObject id="-3" userLabel="Application" customClass="NSObject" />
         <customObject id="rdI-Bp-mlh" customClass="AppDelegate" customModule="BingPaper" customModuleProvider="target">
             <connections>
-                <outlet property="popover" destination="0WD-1k-8Xa" id="4dT-0T-XyF"/>
+                <outlet property="popover" destination="0WD-1k-8Xa" id="4dT-0T-XyF" />
             </connections>
         </customObject>
         <customView id="7xe-pE-msc">
-            <rect key="frame" x="0.0" y="0.0" width="220" height="300"/>
-            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+            <rect key="frame" x="0.0" y="0.0" width="220" height="292" />
+            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
             <subviews>
-                <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Tye-0u-m7e">
-                    <rect key="frame" x="68" y="162" width="85" height="32"/>
-                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="Tye-0u-m7e">
+                    <rect key="frame" x="60" y="184" width="100" height="32" />
                     <buttonCell key="cell" type="push" title="Today !" bezelStyle="rounded" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="jDq-jy-kaQ">
-                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                        <font key="font" metaFont="system"/>
+                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" />
+                        <font key="font" metaFont="system" />
                     </buttonCell>
                     <connections>
-                        <action selector="today:" target="yPt-f7-kZe" id="nGQ-mz-SPt"/>
+                        <action selector="today:" target="yPt-f7-kZe" id="nGQ-mz-SPt" />
                     </connections>
                 </button>
-                <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="EtJ-Ol-Cb2">
-                    <rect key="frame" x="110" y="11" width="50" height="32"/>
-                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="EtJ-Ol-Cb2">
+                    <rect key="frame" x="144" y="12" width="56" height="32" />
                     <buttonCell key="cell" type="bevel" title="Quit" bezelStyle="rounded" alignment="center" imageScaling="proportionallyDown" inset="2" id="Hr4-sd-meE">
-                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                        <font key="font" metaFont="system"/>
+                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" />
+                        <font key="font" metaFont="system" />
                     </buttonCell>
                     <connections>
-                        <action selector="quitApplication:" target="yPt-f7-kZe" id="7V2-JM-2rE"/>
+                        <action selector="quitApplication:" target="yPt-f7-kZe" id="7V2-JM-2rE" />
                     </connections>
                 </button>
-                <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="mFw-a6-vbi">
-                    <rect key="frame" x="61" y="11" width="50" height="32"/>
-                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                    <buttonCell key="cell" type="bevel" title="Prefs" bezelStyle="rounded" alignment="center" imageScaling="proportionallyDown" inset="2" id="6M6-Uk-yrH">
-                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                        <font key="font" metaFont="system"/>
+                <button translatesAutoresizingMaskIntoConstraints="NO" id="mFw-a6-vbi">
+                    <rect key="frame" x="20" y="12" width="112" height="32" />
+                    <buttonCell key="cell" type="bevel" title="Preferences..." bezelStyle="rounded" alignment="center" imageScaling="proportionallyDown" inset="2" id="6M6-Uk-yrH">
+                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" />
+                        <font key="font" metaFont="system" />
                     </buttonCell>
                     <connections>
-                        <action selector="launchPreferencesWindow:" target="yPt-f7-kZe" id="mAP-yP-obe"/>
+                        <action selector="launchPreferencesWindow:" target="yPt-f7-kZe" id="mAP-yP-obe" />
                     </connections>
                 </button>
-                <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="o2v-Zn-xFQ">
-                    <rect key="frame" x="93" y="229" width="90" height="22"/>
-                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="o2v-Zn-xFQ">
+                    <rect key="frame" x="82" y="240" width="108" height="24" />
                     <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="BingPaper" id="VwN-ZN-Spn">
-                        <font key="font" metaFont="system" size="18"/>
-                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
-                        <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                        <font key="font" metaFont="system" size="18" />
+                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
+                        <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog" />
                     </textFieldCell>
                 </textField>
-                <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="pgR-WI-LWb">
-                    <rect key="frame" x="36" y="162" width="37" height="32"/>
-                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="pgR-WI-LWb">
+                    <rect key="frame" x="16" y="184" width="32" height="32" />
                     <buttonCell key="cell" type="push" bezelStyle="rounded" image="NSLeftFacingTriangleTemplate" imagePosition="overlaps" alignment="center" enabled="NO" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="L4Q-5B-vfk">
-                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                        <font key="font" metaFont="system"/>
+                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" />
+                        <font key="font" metaFont="system" />
                     </buttonCell>
                     <connections>
-                        <action selector="previousDay:" target="yPt-f7-kZe" id="vUw-PS-O6z"/>
+                        <action selector="previousDay:" target="yPt-f7-kZe" id="vUw-PS-O6z" />
                     </connections>
                 </button>
-                <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="JdA-LM-ElN">
-                    <rect key="frame" x="148" y="162" width="37" height="32"/>
-                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="JdA-LM-ElN">
+                    <rect key="frame" x="172" y="184" width="32" height="32" />
                     <buttonCell key="cell" type="push" bezelStyle="rounded" image="NSRightFacingTriangleTemplate" imagePosition="overlaps" alignment="center" enabled="NO" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="3eT-1H-Sm2">
-                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                        <font key="font" metaFont="system"/>
+                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" />
+                        <font key="font" metaFont="system" />
                     </buttonCell>
                     <connections>
-                        <action selector="nextDay:" target="yPt-f7-kZe" id="Fqy-kx-K7P"/>
+                        <action selector="nextDay:" target="yPt-f7-kZe" id="Fqy-kx-K7P" />
                     </connections>
                 </button>
-                <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="8Cz-mh-mg1">
-                    <rect key="frame" x="40" y="139" width="141" height="17"/>
-                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                    <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" allowsUndo="NO" sendsActionOnEndEditing="YES" alignment="center" title="2016-09-09" placeholderString="" id="077-MH-XsJ">
-                        <font key="font" metaFont="system"/>
-                        <color key="textColor" name="disabledControlTextColor" catalog="System" colorSpace="catalog"/>
-                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="8Cz-mh-mg1">
+                    <rect key="frame" x="20" y="156" width="180" height="20" />
+                    <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" allowsUndo="NO" sendsActionOnEndEditing="YES" alignment="center" title="No wallpaper selected" placeholderString="" id="077-MH-XsJ">
+                        <font key="font" metaFont="system" />
+                        <color key="textColor" name="disabledControlTextColor" catalog="System" colorSpace="catalog" />
+                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
                     </textFieldCell>
                 </textField>
-                <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="C4n-yP-ACp">
-                    <rect key="frame" x="32" y="210" width="60" height="60"/>
-                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                <button translatesAutoresizingMaskIntoConstraints="NO" id="C4n-yP-ACp">
+                    <rect key="frame" x="30" y="232" width="40" height="40" />
                     <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="Bing" imagePosition="overlaps" alignment="center" imageScaling="proportionallyDown" inset="2" id="JfM-a6-aKy">
-                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                        <font key="font" metaFont="system"/>
+                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" />
+                        <font key="font" metaFont="system" />
                     </buttonCell>
                     <connections>
-                        <action selector="logoClicked:" target="yPt-f7-kZe" id="pbm-qZ-rhh"/>
+                        <action selector="logoClicked:" target="yPt-f7-kZe" id="pbm-qZ-rhh" />
                     </connections>
                 </button>
-                <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="DAH-5N-LM1">
-                    <rect key="frame" x="10" y="52" width="200" height="80"/>
-                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                    <buttonCell key="cell" type="bevel" title="Guild houses of Grand-Place, Brussels, Belgium (© Richard Taylor/Sime/eStock Photo)" bezelStyle="regularSquare" alignment="center" controlSize="small" imageScaling="axesIndependently" inset="2" id="R7D-hG-r6g">
-                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                        <font key="font" metaFont="smallSystem"/>
+                <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="DAH-5N-LM1">
+                    <rect key="frame" x="20" y="56" width="180" height="84" />
+                    <buttonCell key="cell" type="bevel" title="Select Today to load a wallpaper." bezelStyle="regularSquare" alignment="center" controlSize="small" imageScaling="axesIndependently" inset="2" id="R7D-hG-r6g" enabled="NO">
+                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" />
+                        <font key="font" metaFont="smallSystem" />
                     </buttonCell>
                     <connections>
-                        <action selector="wallpaperInfoButtonClicked:" target="yPt-f7-kZe" id="YSQ-OZ-tSg"/>
+                        <action selector="wallpaperInfoButtonClicked:" target="yPt-f7-kZe" id="YSQ-OZ-tSg" />
                     </connections>
                 </button>
             </subviews>
-            <point key="canvasLocation" x="-586" y="-283"/>
+            <point key="canvasLocation" x="-586" y="-283" />
+            <constraints>
+                <constraint firstAttribute="width" constant="220" id="panel-width" />
+                <constraint firstAttribute="height" constant="292" id="panel-height" />
+                <constraint firstItem="Tye-0u-m7e" firstAttribute="leading" constant="60" id="Tye-0u-m7e-leading" secondItem="7xe-pE-msc" secondAttribute="leading" />
+                <constraint firstItem="Tye-0u-m7e" firstAttribute="bottom" constant="-184" id="Tye-0u-m7e-bottom" secondItem="7xe-pE-msc" secondAttribute="bottom" />
+                <constraint firstItem="Tye-0u-m7e" firstAttribute="width" constant="100" id="Tye-0u-m7e-width" />
+                <constraint firstItem="Tye-0u-m7e" firstAttribute="height" constant="32" id="Tye-0u-m7e-height" />
+                <constraint firstItem="pgR-WI-LWb" firstAttribute="leading" constant="16" id="pgR-WI-LWb-leading" secondItem="7xe-pE-msc" secondAttribute="leading" />
+                <constraint firstItem="pgR-WI-LWb" firstAttribute="bottom" constant="-184" id="pgR-WI-LWb-bottom" secondItem="7xe-pE-msc" secondAttribute="bottom" />
+                <constraint firstItem="pgR-WI-LWb" firstAttribute="width" constant="32" id="pgR-WI-LWb-width" />
+                <constraint firstItem="pgR-WI-LWb" firstAttribute="height" constant="32" id="pgR-WI-LWb-height" />
+                <constraint firstItem="JdA-LM-ElN" firstAttribute="leading" constant="172" id="JdA-LM-ElN-leading" secondItem="7xe-pE-msc" secondAttribute="leading" />
+                <constraint firstItem="JdA-LM-ElN" firstAttribute="bottom" constant="-184" id="JdA-LM-ElN-bottom" secondItem="7xe-pE-msc" secondAttribute="bottom" />
+                <constraint firstItem="JdA-LM-ElN" firstAttribute="width" constant="32" id="JdA-LM-ElN-width" />
+                <constraint firstItem="JdA-LM-ElN" firstAttribute="height" constant="32" id="JdA-LM-ElN-height" />
+                <constraint firstItem="EtJ-Ol-Cb2" firstAttribute="leading" constant="144" id="EtJ-Ol-Cb2-leading" secondItem="7xe-pE-msc" secondAttribute="leading" />
+                <constraint firstItem="EtJ-Ol-Cb2" firstAttribute="bottom" constant="-12" id="EtJ-Ol-Cb2-bottom" secondItem="7xe-pE-msc" secondAttribute="bottom" />
+                <constraint firstItem="EtJ-Ol-Cb2" firstAttribute="width" constant="56" id="EtJ-Ol-Cb2-width" />
+                <constraint firstItem="EtJ-Ol-Cb2" firstAttribute="height" constant="32" id="EtJ-Ol-Cb2-height" />
+                <constraint firstItem="mFw-a6-vbi" firstAttribute="leading" constant="20" id="mFw-a6-vbi-leading" secondItem="7xe-pE-msc" secondAttribute="leading" />
+                <constraint firstItem="mFw-a6-vbi" firstAttribute="bottom" constant="-12" id="mFw-a6-vbi-bottom" secondItem="7xe-pE-msc" secondAttribute="bottom" />
+                <constraint firstItem="mFw-a6-vbi" firstAttribute="width" constant="112" id="mFw-a6-vbi-width" />
+                <constraint firstItem="mFw-a6-vbi" firstAttribute="height" constant="32" id="mFw-a6-vbi-height" />
+                <constraint firstItem="o2v-Zn-xFQ" firstAttribute="leading" constant="82" id="o2v-Zn-xFQ-leading" secondItem="7xe-pE-msc" secondAttribute="leading" />
+                <constraint firstItem="o2v-Zn-xFQ" firstAttribute="bottom" constant="-240" id="o2v-Zn-xFQ-bottom" secondItem="7xe-pE-msc" secondAttribute="bottom" />
+                <constraint firstItem="o2v-Zn-xFQ" firstAttribute="width" constant="108" id="o2v-Zn-xFQ-width" />
+                <constraint firstItem="o2v-Zn-xFQ" firstAttribute="height" constant="24" id="o2v-Zn-xFQ-height" />
+                <constraint firstItem="C4n-yP-ACp" firstAttribute="leading" constant="30" id="C4n-yP-ACp-leading" secondItem="7xe-pE-msc" secondAttribute="leading" />
+                <constraint firstItem="C4n-yP-ACp" firstAttribute="bottom" constant="-232" id="C4n-yP-ACp-bottom" secondItem="7xe-pE-msc" secondAttribute="bottom" />
+                <constraint firstItem="C4n-yP-ACp" firstAttribute="width" constant="40" id="C4n-yP-ACp-width" />
+                <constraint firstItem="C4n-yP-ACp" firstAttribute="height" constant="40" id="C4n-yP-ACp-height" />
+                <constraint firstItem="8Cz-mh-mg1" firstAttribute="leading" constant="20" id="8Cz-mh-mg1-leading" secondItem="7xe-pE-msc" secondAttribute="leading" />
+                <constraint firstItem="8Cz-mh-mg1" firstAttribute="bottom" constant="-156" id="8Cz-mh-mg1-bottom" secondItem="7xe-pE-msc" secondAttribute="bottom" />
+                <constraint firstItem="8Cz-mh-mg1" firstAttribute="width" constant="180" id="8Cz-mh-mg1-width" />
+                <constraint firstItem="8Cz-mh-mg1" firstAttribute="height" constant="20" id="8Cz-mh-mg1-height" />
+                <constraint firstItem="DAH-5N-LM1" firstAttribute="leading" constant="20" id="DAH-5N-LM1-leading" secondItem="7xe-pE-msc" secondAttribute="leading" />
+                <constraint firstItem="DAH-5N-LM1" firstAttribute="bottom" constant="-56" id="DAH-5N-LM1-bottom" secondItem="7xe-pE-msc" secondAttribute="bottom" />
+                <constraint firstItem="DAH-5N-LM1" firstAttribute="width" constant="180" id="DAH-5N-LM1-width" />
+                <constraint firstItem="DAH-5N-LM1" firstAttribute="height" constant="84" id="DAH-5N-LM1-height" />
+            </constraints>
         </customView>
-        <customObject id="XW9-IT-P7a" customClass="NSFontManager"/>
+        <customObject id="XW9-IT-P7a" customClass="NSFontManager" />
         <customObject id="yPt-f7-kZe" customClass="StatusBarViewController" customModule="BingPaper" customModuleProvider="target">
             <connections>
-                <outlet property="dateTextField" destination="8Cz-mh-mg1" id="Qv5-LU-3gy"/>
-                <outlet property="nextDayButton" destination="JdA-LM-ElN" id="mnm-Yx-Cza"/>
-                <outlet property="previousDayButton" destination="pgR-WI-LWb" id="wtD-yT-D8f"/>
-                <outlet property="todayButton" destination="Tye-0u-m7e" id="n38-YA-Bm6"/>
-                <outlet property="wallpaperInfoButton" destination="DAH-5N-LM1" id="kCV-QE-sfx"/>
+                <outlet property="dateTextField" destination="8Cz-mh-mg1" id="Qv5-LU-3gy" />
+                <outlet property="nextDayButton" destination="JdA-LM-ElN" id="mnm-Yx-Cza" />
+                <outlet property="previousDayButton" destination="pgR-WI-LWb" id="wtD-yT-D8f" />
+                <outlet property="todayButton" destination="Tye-0u-m7e" id="n38-YA-Bm6" />
+                <outlet property="wallpaperInfoButton" destination="DAH-5N-LM1" id="kCV-QE-sfx" />
             </connections>
         </customObject>
         <viewController id="F95-OJ-xb7" userLabel="Popover View Controller">
             <connections>
-                <outlet property="view" destination="7xe-pE-msc" id="JcF-ek-hif"/>
+                <outlet property="view" destination="7xe-pE-msc" id="JcF-ek-hif" />
             </connections>
         </viewController>
         <popover id="0WD-1k-8Xa">
             <connections>
-                <outlet property="contentViewController" destination="F95-OJ-xb7" id="AsI-0J-Fd2"/>
+                <outlet property="contentViewController" destination="F95-OJ-xb7" id="AsI-0J-Fd2" />
             </connections>
         </popover>
     </objects>
     <resources>
-        <image name="Bing" width="1024" height="1024"/>
-        <image name="NSLeftFacingTriangleTemplate" width="12" height="17"/>
-        <image name="NSRightFacingTriangleTemplate" width="12" height="17"/>
+        <image name="Bing" width="1024" height="1024" />
+        <image name="NSLeftFacingTriangleTemplate" width="12" height="17" />
+        <image name="NSRightFacingTriangleTemplate" width="12" height="17" />
     </resources>
 </document>

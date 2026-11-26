@@ -29,6 +29,25 @@ Use Bing daily photo as your wallpaper for macOS.
 
 _Feel free to [give feedback](https://github.com/pengsrc/BingPaper/issues/new) or contribute to this project._
 
+Choose the Bing region in Preferences.
+Selecting a region loads its latest wallpaper.
+
+## Automatic wallpaper updates
+
+BingPaper downloads and applies the latest available wallpaper when the app starts.
+It checks for the daily update at 6 AM in the system time zone.
+If the computer sleeps through 6 AM, BingPaper checks when the computer wakes or the session becomes active.
+Failed downloads or wallpaper changes retry during the next check, approximately one minute later.
+
+In Preferences, enable automatic downloads and wallpaper changes to use this behavior.
+Enable launch at login to start BingPaper after system startup and login.
+If macOS requests approval, allow BingPaper under System Settings > General > Login Items.
+These three options default to enabled for new preferences.
+Existing saved preferences remain in effect.
+
+To build and launch this checkout, run `./script/build_and_run.sh` or use the Codex Run action.
+Run regression tests with `xcodebuild -workspace BingPaper.xcworkspace -scheme BingPaper -configuration Debug CODE_SIGNING_ALLOWED=NO test`.
+
 ## Usage
 
 ### Download the Application

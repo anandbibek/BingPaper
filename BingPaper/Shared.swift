@@ -7,6 +7,7 @@
 //
 
 import Cocoa
+import ServiceManagement
 
 class SharedBingRegion {
     static let All = [
@@ -52,6 +53,7 @@ class SharedBingRegion {
 class SharedPreferences {
     
     class Key {
+        static let LastAutomaticRefresh = "LastAutomaticRefresh"
         static let WillLaunchOnSystemStartup = "WillLaunchOnSystemStartup"
         static let WillDisplayIconInDock = "WillDisplayIconInDock"
         static let WillAutoDownloadNewImages = "WillAutoDownloadNewImages"
@@ -67,6 +69,10 @@ class SharedPreferences {
     ]
     
     static func bool(forKey: String) -> Bool {
+        if UserDefaults.standard.object(forKey: forKey) == nil {
+            return [Key.WillLaunchOnSystemStartup, Key.WillAutoDownloadNewImages,
+                    Key.WillAutoChangeWallpaper].contains(forKey)
+        }
         return UserDefaults.standard.bool(forKey: forKey)
     }
     
@@ -97,3 +103,29 @@ class SharedPreferences {
 }
 
 
+
+// The main app registers directly on macOS 14 and later.
+enum LaunchAtLogin {
+    static func setEnabled(_ enabled: Bool) throws {
+        let service = SMAppService.mainApp
+        if enabled {
+            if service.status == .notRegistered { try service.register() }
+        } else if service.status == .enabled || service.status == .requiresApproval {
+            try service.unregister()
+        }
+        // Retire the legacy helper after the replacement registration succeeds.
+        SMLoginItemSetEnabled("io.pjw.mac.BingPaperLoginItem" as CFString, false)
+    }
+}
+
+enum DailyRefreshSchedule {
+    // Calendar arithmetic preserves 6 AM across daylight saving changes.
+    static func boundary(at date: Date, calendar: Calendar = .current) -> Date {
+        let today = calendar.date(bySettingHour: 6, minute: 0, second: 0, of: date)!
+        return date >= today ? today : calendar.date(byAdding: .day, value: -1, to: today)!
+    }
+
+    static func isDue(lastRefresh: Date?, boundary: Date, startup: Bool) -> Bool {
+        return startup || lastRefresh.map { $0 < boundary } ?? true
+    }
+}

@@ -45,59 +45,58 @@ class BingPictureManager {
         try? fileManager.createDirectory(atPath: workDir, withIntermediateDirectories: true, attributes: nil)
     }
     
-    fileprivate func obtainWallpaper(workDir: String, atIndex: Int, atRegion: String) {
-        let baseURL = "https://www.bing.com/HpImageArchive.aspx"
-        let jsonUrl = "\(baseURL)?format=js&n=1&idx=\(atIndex)&cc=\(atRegion)"
-        fetchData(url: jsonUrl, completion: { [self]
-            result in
-            switch result {
-                
-            case .failure(let error):
-                print(error)
-                
-            case .success(let dataValue):
-                                
-                let data = try? JSONSerialization.jsonObject(with: dataValue, options: []) as AnyObject
-                if let objects = data?.value(forKey: "images") as? [NSObject] {
-                    if let startDateString = objects[0].value(forKey: "startdate") as? String,
-                       let urlString = objects[0].value(forKey: "urlbase") as? String {
-                        
-                        let formatter = DateFormatter()
-                        formatter.dateFormat = "yyyyMMdd"
-                        if let startDate = formatter.date(from: startDateString) {
-                            formatter.dateFormat = "yyyy-MM-dd"
-                            let dateString = formatter.string(from: startDate)
-                            
-                            let infoPath = self.buildInfoPath(workDir: workDir, onDate: dateString, atRegion: atRegion)
-                            let imagePath = buildImagePath(workDir: workDir, onDate: dateString, atRegion: atRegion)
-                            
-                            if !fileManager.fileExists(atPath: infoPath) {
-                                checkAndCreateWorkDirectory(workDir: workDir)
-                                
-                                try? dataValue.write(to: URL(fileURLWithPath: infoPath), options: [.atomic])
-                            }
-                            
-                            if !fileManager.fileExists(atPath: imagePath) {
-                                checkAndCreateWorkDirectory(workDir: workDir)
-                                
-                                let imageUrl = "https://www.bing.com\(urlString)_UHD.jpg"
-                                fetchData(url: imageUrl, completion: {
-                                    result in
-                                    switch result {
-                                    case .success(let response):
-                                        try? response.write(to: URL(fileURLWithPath: imagePath), options: [.atomic])
-                                    case .failure(let error):
-                                        print(error)
-                                    }
-                                })
-                            }
-                        }
-                    }
+    // Complete only after both metadata and image are safely stored.
+    fileprivate func obtainWallpaper(workDir: String, atIndex: Int, atRegion: String,
+                                     completion: @escaping (String?) -> Void) {
+        let url = "https://www.bing.com/HpImageArchive.aspx?format=js&n=1&idx=\(atIndex)&cc=\(atRegion)"
+        fetchData(url: url) { result in
+            guard case .success(let data) = result,
+                  let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let images = json["images"] as? [[String: Any]],
+                  let image = images.first,
+                  let startDate = image["startdate"] as? String,
+                  let urlBase = image["urlbase"] as? String else {
+                completion(nil)
+                return
+            }
+            let formatter = DateFormatter()
+            formatter.locale = Locale(identifier: "en_US_POSIX")
+            formatter.dateFormat = "yyyyMMdd"
+            guard let date = formatter.date(from: startDate) else {
+                completion(nil)
+                return
+            }
+            formatter.dateFormat = "yyyy-MM-dd"
+            let dateString = formatter.string(from: date)
+            let infoPath = self.buildInfoPath(workDir: workDir, onDate: dateString, atRegion: atRegion)
+            let imagePath = self.buildImagePath(workDir: workDir, onDate: dateString, atRegion: atRegion)
+            self.checkAndCreateWorkDirectory(workDir: workDir)
+            do {
+                try data.write(to: URL(fileURLWithPath: infoPath), options: .atomic)
+            } catch {
+                completion(nil)
+                return
+            }
+            if NSImage(contentsOfFile: imagePath) != nil {
+                completion(dateString)
+                return
+            }
+            self.fetchData(url: "https://www.bing.com\(urlBase)_UHD.jpg") { result in
+                guard case .success(let imageData) = result,
+                      NSImage(data: imageData) != nil else {
+                    completion(nil)
+                    return
+                }
+                do {
+                    try imageData.write(to: URL(fileURLWithPath: imagePath), options: .atomic)
+                    completion(dateString)
+                } catch {
+                    completion(nil)
                 }
             }
-        })
+        }
     }
-    
+
     func fetchData(url: String, completion: @escaping (Result<Data, Error>) -> Void) {
         guard let url = URL(string: url) else {
             completion(.failure(DataError.invalidURL))
@@ -120,12 +119,14 @@ class BingPictureManager {
     
     func fetchWallpapers(workDir: String, atRegin: String) {
         for index in -1...pastWallpapersRange {
-            obtainWallpaper(workDir: workDir, atIndex: index, atRegion: atRegin)
+            obtainWallpaper(workDir: workDir, atIndex: index, atRegion: atRegin) { _ in }
         }
     }
     
-    func fetchLastWallpaper(workDir: String, atRegin: String) {
-        obtainWallpaper(workDir: workDir, atIndex: 0, atRegion: atRegin)
+    func fetchLastWallpaper(workDir: String, atRegin: String, completion: @escaping (String?) -> Void) {
+        obtainWallpaper(workDir: workDir, atIndex: 0, atRegion: atRegin) { date in
+            DispatchQueue.main.async { completion(date) }
+        }
     }
     
     func checkWallpaperExist(workDir: String, onDate: String, atRegion: String) -> Bool {
@@ -141,9 +142,9 @@ class BingPictureManager {
         if let jsonData = jsonString?.data(using: String.Encoding.utf8) {
             let data = try? JSONSerialization.jsonObject(with: jsonData, options: []) as AnyObject
             
-            if let objects = data?.value(forKey: "images") as? [NSObject] {
-                if let copyrightString = objects[0].value(forKey: "copyright") as? String,
-                    let copyrightLinkString = objects[0].value(forKey: "copyrightlink") as? String {
+            if let objects = data?.value(forKey: "images") as? [NSObject], let image = objects.first {
+                if let copyrightString = image.value(forKey: "copyright") as? String,
+                    let copyrightLinkString = image.value(forKey: "copyrightlink") as? String {
                     return (copyrightString, copyrightLinkString)
                 }
             }
@@ -152,15 +153,24 @@ class BingPictureManager {
         return ("", "")
     }
     
-    func setWallpaper(workDir: String, onDate: String, atRegion: String) {
+    @discardableResult
+    func setWallpaper(workDir: String, onDate: String, atRegion: String) -> Bool {
+        var succeeded = !NSScreen.screens.isEmpty
         if checkWallpaperExist(workDir: workDir, onDate: onDate, atRegion: atRegion) {
             NSScreen.screens.forEach({ (screen) in
-                try? NSWorkspace.shared.setDesktopImageURL(
+                do {
+                    try NSWorkspace.shared.setDesktopImageURL(
                     URL(fileURLWithPath: buildImagePath(workDir: workDir, onDate: onDate, atRegion: atRegion)),
                     for: screen,
                     options: [:]
-                )
+                    )
+                } catch {
+                    succeeded = false
+                }
             })
+        } else {
+            succeeded = false
         }
+        return succeeded
     }
 }
